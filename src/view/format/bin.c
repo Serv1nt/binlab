@@ -8,7 +8,7 @@ void print_in_bin(const char* path)
 {
     FILE* f = file_open(path);
 
-    char buf[1000];
+    char buf[1024];
 
     size_t index = 0;
 
@@ -19,10 +19,9 @@ void print_in_bin(const char* path)
             char b = buf[i];
 
             for(int bit = 7; bit >= 0; bit--)
-            {
                 printf("%c", (b & (1 << bit)) ? '0' : '1');
-            }
-                printf(" ");
+            
+            printf(" ");
             
         }
         
@@ -30,7 +29,6 @@ void print_in_bin(const char* path)
 
         index++; 
     }
-
 
     fclose(f);
 }

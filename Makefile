@@ -1,21 +1,19 @@
 TARGET = binlab
-
 CC = gcc
-CFLAGS = -Wall -Wextra -Iheaders -g
-LDFLAGS = 
+
+CFLAGS = -Wall -Wextra -Iheaders -g -std=c17
 
 SRC_DIR = src
 OBJ_DIR = build
-HEADERS_DIR = headers
 
 SRCS = $(shell find $(SRC_DIR) -name "*.c")
-OBJS = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRCS))
+OBJS = $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%.o, $(SRCS))
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	@mkdir -p $(dir $(TARGET))
-	$(CC) $(CFLAGS) $(OBJS) -o $(TARGET) $(LDFLAGS)
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) $^ -o $(OBJ_DIR)/$@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
@@ -23,8 +21,5 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 
 clean:
 	rm -rf $(OBJ_DIR) $(TARGET)
-
-run: $(TARGET)
-	./$(TARGET)
 
 .PHONY: all clean run

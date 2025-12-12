@@ -7,8 +7,7 @@ void print_in_dec(const char* path)
 {
     FILE* f = file_open(path);
     
-
-    char buf[1000];
+    char buf[1024];
     
     size_t index = 0;
 
@@ -17,9 +16,7 @@ void print_in_dec(const char* path)
         printf("%08zx: ", index);   
 
         for(int i = 0; buf[i] != '\0'; i++)            
-        {
             printf("%03u ", buf[i]);
-        }
         
         printf("| %s", buf);
         
