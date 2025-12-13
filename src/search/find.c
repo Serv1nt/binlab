@@ -1,54 +1,41 @@
 #include <stdio.h>
-#include <stdlib.h>
+#include <string.h>
 #include "util/file.h"
 
-void find_bytes(const char* path, const char* hex_pattern)
+#define GREEN "\x1b[92m"
+#define RST "\x1b[0m"
+
+void find_bytes(const char* path, const char* pattern)
 {
-    char pattern[256];
-    int pattern_len = 0;
+    FILE *f = file_open(path);
 
-    
-    for (int i = 0; hex_pattern[i]; i += 2)
-    {
-        int b;
-        
-        if (sscanf(&hex_pattern[i], "%2x", &b) != 1) 
-        {
-            printf("Invalid hex: %s\n", &hex_pattern[i]);
-            return;
-        }
-        
-        pattern[pattern_len++] = b;
-        if (hex_pattern[i+2] == ' ') i++;
-    }
-
-    FILE* f = file_open(path);
-
-    int c;
-    int match = 0;
+    char buf[1024];
     size_t index = 0;
+    size_t pat_len = strlen(pattern);
 
-    while ((c = fgetc(f)) != EOF)
+    while (fgets(buf, sizeof buf, f))
     {
-        if (c == pattern[match]) match++;
-        else 
-            match = 0;
+        printf("%08zx: ", index);
 
-        if (match == pattern_len)
+        size_t i = 0;
+        while (buf[i] != '\0')
         {
-            printf("FOUND at offset %ld\n", index - pattern_len + 1);
-            
-            for(int i = 0; i < pattern_len; i++)
-            {
-                char tmp = pattern[i];
+            if (strncmp(&buf[i], pattern, pat_len) == 0)
+            { 
+                for (size_t j = 0; j < pat_len; j++)
+                    printf(GREEN "%02X " RST, buf[i + j]);
 
-                printf("%c", (tmp >= 32 && tmp <= 126) ? tmp : '.');
-                printf("\n");
-            
-                match = 0;
-        
+                i += pat_len;
+            }
+            else
+            {
+                printf("%02X ", buf[i]);
+                i++;
             }
         }
+
+        printf("| %s", buf);
+
         index++;
     }
 
